@@ -39,7 +39,9 @@ function makeReadable(path: string): void {
     chmodSync(path, 0o644);
   }
 }
-makeReadable(out);
+// Never chmod the output directory itself: in the grader it is a
+// root-owned mount point, so chmod on it fails with EPERM.
+for (const entry of readdirSync(out)) makeReadable(join(out, entry));
 
 // The scorer's caps: dossier text budget, at most 4 screenshots of at most
 // 256 KiB each, and the game/ tree limits.
